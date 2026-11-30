@@ -101,7 +101,6 @@ main() {
     )
     docker_args=(
         -it
-        --name "pi-docker"
         --rm
     )
     core_mounts=(
