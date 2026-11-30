@@ -1,7 +1,9 @@
-FROM fedora:44
+FROM registry.fedoraproject.org/fedora-minimal:44
 
-ARG PI_VERSION
-RUN dnf install -y bash ca-certificates git nodejs npm ripgrep vim \
+ARG PI_VERSION=latest
+RUN dnf install -y --setopt=install_weak_deps=False \
+    bash ca-certificates git ripgrep vim \
+    nodejs24 nodejs24-bin nodejs24-npm nodejs24-npm-bin \
     && dnf clean all
 RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent@"${PI_VERSION}"
 RUN git config --global --add safe.directory /workspace

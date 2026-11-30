@@ -71,11 +71,11 @@ rebuild() {
         -f "${docker_directory}/${dockerfile}"
     )
     if [[ ${force_flag} == true ]]; then
+        pi_version="latest"
         build_args+=( --no-cache)
     else
-        pi_version="$(curl -fsSL 'https://registry.npmjs.org/@earendil-works%2Fpi-coding-agent' \
-            | grep -o '"latest"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n1 | cut -d'"' -f4)"
-        [[ -n "${pi_version}" ]] || die "Could not determine latest pi-coding-agent version"
+        pi_version="$(npm view @earendil-works/pi-coding-agent version)" \
+            || die "Could not determine latest pi-coding-agent version"
         build_args+=(--build-arg "PI_VERSION=${pi_version}")
         if [[ "${tag}" == "" ]]; then
             build_args+=(--pull)
