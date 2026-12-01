@@ -41,6 +41,7 @@ parse_arguments() {
 
 docker_containers=(
     anythingllm
+    lore
     searxng
 )
 
