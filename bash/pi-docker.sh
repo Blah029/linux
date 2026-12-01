@@ -71,7 +71,6 @@ rebuild() {
         -f "${docker_directory}/${dockerfile}"
     )
     if [[ ${force_flag} == true ]]; then
-        pi_version="latest"
         build_args+=( --no-cache)
     else
         pi_version="$(npm view @earendil-works/pi-coding-agent version)" \
