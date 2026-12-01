@@ -177,11 +177,11 @@ main() {
                 total: (map(.total) | add)
               })
           }
-        | "Interface:     \(.name)",
+        | "Interface:    \(.name)",
         "",
         (
             .daily[]
-            | "\(.date.year)-\(.date.month | tostring | if length == 1 then "0" + . else . end)-\(.date.day | tostring | if length == 1 then "0" + . else . end):    RX: \(format_value(.rx)) | TX: \(format_value(.tx)) | Total: \(format_value(.total))"
+            | "\(.date.year)-\(.date.month | tostring | if length == 1 then "0" + . else . end)-\(.date.day | tostring | if length == 1 then "0" + . else . end):   RX: \(format_value(.rx)) | TX: \(format_value(.tx)) | Total: \(format_value(.total))"
         ),
         "",
         "Period Total: RX: \(format_value(.period.rx)) | TX: \(format_value(.period.tx)) | Total: \(format_value(.period.total))"
