@@ -75,9 +75,12 @@ parse_arguments() {
 
 
 kill_processes(){
+    # Text generation
     pkill llama
     pkill qdrant
     pkill -f ctxpact
+    # Image generation
+    pkill -f sd-server
     sleep 1
 }
 

@@ -56,7 +56,7 @@ x-lore: &lore
   image: ${LORE_IMAGE:-ghcr.io/jatin-roopchandani/lore}:${LORE_VERSION:-latest}
   environment: *lore-env
   volumes:
-    - lore-data:/data
+    - $HOME/applications/lore/data:/data
   # A model server on this computer (llama-server, LM Studio, Ollama...) is
   # http://host.docker.internal:<port> from inside the containers.
   extra_hosts:
@@ -123,6 +123,6 @@ services:
   #   logging: *logging
   #   restart: unless-stopped
 
-volumes:
-  lore-data:   # every library, the database and the secrets: back this up
-  # ollama:      # the embedding model (can be pulled again)
+# volumes:
+#   lore-data:   # every library, the database and the secrets: back this up
+#   ollama:      # the embedding model (can be pulled again)
