@@ -82,6 +82,24 @@ kill_processes(){
 }
 
 
+update() {
+    mkdir -p "/tmp/stable-diffusion-cpp"
+    latest_url="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/leejet/stable-diffusion.cpp/releases/latest")"
+    tag="${latest_url##*/}"
+    latest_version="${tag##*-}"
+    download_url="https://github.com/leejet/stable-diffusion.cpp/releases/download/${tag}/sd-master-${latest_version}-bin-Linux-Ubuntu-26.04-x86_64-vulkan.zip"
+    download_path="/tmp/stable-diffusion-cpp/sd-master-${latest_version}-bin-Linux-Ubuntu-26.04-x86_64-vulkan.zip"
+    install_path="$HOME/applications/stable-diffusion-cpp/binary/vulkan"
+    echo "Downloading stable-diffusion.cpp ${tag}"
+    curl -fsSL -o "${download_path}" "${download_url}"
+    echo "Removing old files at ${install_path}"
+    rm "${install_path}/"*
+    echo "Unzipping"
+    unzip "${download_path}" -d "${install_path}"
+    echo "Done":
+}
+
+
 autoload() {
     # Command
     case ${command_source} in
@@ -91,7 +109,6 @@ autoload() {
     # Model
     model_dir="$HOME/applications/stable-diffusion-cpp/models"
     qwen_args=(
-        --model-dir "${model_dir}"
         --flash-attn off,diffusion=on
         -H 1024
         -W 1024
@@ -113,26 +130,9 @@ autoload() {
 }
 
 
-update() {
-    mkdir -p "/tmp/stable-diffusion-cpp"
-    latest_url="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/leejet/stable-diffusion.cpp/releases/latest")"
-    tag="${latest_url##*/}"
-    latest_version="${tag##*-}"
-    download_url="https://github.com/leejet/stable-diffusion.cpp/releases/download/${tag}/sd-master-${latest_version}-bin-Linux-Ubuntu-26.04-x86_64-vulkan.zip"
-    download_path="/tmp/stable-diffusion-cpp/sd-master-${latest_version}-bin-Linux-Ubuntu-26.04-x86_64-vulkan.zip"
-    install_path="$HOME/applications/stable-diffusion-cpp/binary/vulkan"
-    echo "Downloading stable-diffusion.cpp ${tag}"
-    curl -fsSL -o "${download_path}" "${download_url}"
-    echo "Removing old files at ${install_path}"
-    rm "${install_path}/"*
-    echo "Unzipping"
-    unzip "${download_path}" -d "${install_path}"
-    echo "Done":
-}
-
-
 main() {
     command_args=(
+        --model-dir "${model_dir}"
         --auto-fit off
         -t 8
         --listen-ip 0.0.0.0

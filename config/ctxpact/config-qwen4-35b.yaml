@@ -8,15 +8,38 @@ server:
 providers:
   - name: "llama.cpp"
     url: "http://10.0.0.1:8080/v1"
-    model: "Qwen3.8-27B-Ridge-3.7bpw"
+    model: "Qwen4-35B-A3B-UD-IQ3_S"
     api_key: "none"
-    max_context: 147456
+    max_context: 131072
     priority: 1
-    timeout_seconds: 180
+    timeout_seconds: 600
     connect_timeout_seconds: 5
     stream_timeout_seconds: null
     health_check:
       endpoint: "/v1/models"     # llama-server on Dyson serves /v1/models
+      interval_seconds: 10
+      timeout_seconds: 3
+
+  - name: "llama.cpp-instruct"
+    url: "http://10.0.0.1:8080/v1"
+    model: "Qwen4-35B-A3B-UD-IQ3_S-instruct"
+    api_key: "none"
+    max_context: 131072
+    priority: 2
+    timeout_seconds: 600
+    connect_timeout_seconds: 5
+    stream_timeout_seconds: null
+    sampling_params:
+      temperature: 0.7
+      top_k: 20
+      top_p: 0.8
+      min_p: 0.0
+      presence_penalty: 1.5
+      repeat_penalty: 1.0
+    chat_template_kwargs:
+      enable_thinking: false
+    health_check:
+      endpoint: "/v1/models"
       interval_seconds: 10
       timeout_seconds: 3
 
@@ -28,7 +51,7 @@ circuit_breaker:
 compaction:
   enabled: true
   triggers:
-    token_ratio: 0.70
+    token_ratio: 0.60
     # message_count: 100
     # turn_count: 30
 
@@ -40,9 +63,9 @@ compaction:
     strip_tool_payloads: true
 
   stage2_summarize:
-    provider: "llama.cpp"
-    model: "Qwen3.8-27B-Ridge-3.7bpw"
-    max_summary_tokens: 16384
+    provider: "llama.cpp-instruct"
+    model: "null"
+    max_summary_tokens: 8192
     retention_window: 6
     eviction_window: 0.30
     merge_strategy: "conservative"

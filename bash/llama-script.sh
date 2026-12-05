@@ -16,11 +16,9 @@ Options:
                                     github-rocm     - Run downloaded GitHub ROCm release
                                     huggingface     - Run HugginFace realease installed from llama.app
     -m, --model <model>         Large language model. Default qwen-27-r
-                                    gemma-26b       - Gemma 4 26B A4B
-                                    qwen-27b-g-fast - ISTA-DASLab Qwen3.8 27B GSQ RCO IQ3_XXS
-                                    qwen-27b-g-long - ISTA-DASLab Qwen3.8 27B GSQ RCO IQ3_S
-                                    qwen-27b-s-fast - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_XXS
-                                    qwen-27b-s-long - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_S
+                                    gemma-4-26b       - Gemma 4 26B A4B
+                                    qwen3.8-27b-fast - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_XXS
+                                    qwen3.8-27b-long - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_S
 EOF
     exit
 }
@@ -39,7 +37,7 @@ parse_arguments() {
     verbose_flag=false
     all_flag=false
     command_source="huggingface"
-    model="qwen-27b-s-long"
+    model="qwen3.8-27b-long"
     ctxpact_model="${model}"
     
     # Parse flags and named parameters
@@ -55,6 +53,7 @@ parse_arguments() {
                 ;;
             -m | --model)
                 model="${2-}"
+                ctxpact_model="${model}"
                 shift
                 ;;
             # Exit if an unexpected option is passed
@@ -132,7 +131,6 @@ autoload() {
     qwen_args=(
         -ctk q5_0
         -ctv q5_0
-        -lm none
         -ctkd q5_0
         -ctvd q5_0
         -ngld all
@@ -146,7 +144,7 @@ autoload() {
         --reasoning-preserve
     )
     case "${model}" in
-        "gemma-26b") command_args+=(
+        "gemma-4-26b") command_args+=(
             ${gemma_args[@]}
             -a "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL"
             -m "${model_dir}/gemma/unsloth/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf"
@@ -154,32 +152,17 @@ autoload() {
             -mm "${model_dir}/gemma/unsloth/mmproj-gemma-4-26B-A4B-it-qat-F16.gguf"
             --spec-type "draft-mtp"
         );;  
-        "qwen-27b-g-fast") command_args+=(
-            ${qwen_args[@]}
-            -a "Qwen3.8-27B-GSQ-RCO-IQ3_XXS"
-            -m "${model_dir}/qwen/ista-daslab/Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf"
-            --spec-type "draft-mtp"
-            -c 106496
-        );;
-        "qwen-27b-g-long") command_args+=(
-            ${qwen_args[@]}
-            -a "Qwen3.8-27B-GSQ-RCO-IQ3_S"
-            -m "${model_dir}/qwen/ista-daslab/Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf"
-            -mm "${model_dir}/qwen/ista-daslab/mmproj-Qwen3.8-27B-BF16.gguf"
-            --spec-type "draft-mtp"
-            -c 163840
-        );;
-        "qwen-27b-s-fast")
+        "qwen3.8-27b-fast")
             command_args+=(
                 ${qwen_args[@]}
                 -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_XXS"
                 -m "${model_dir}/qwen/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf"
                 --spec-type "draft-mtp"
                 -c 106496
+                -lm none
             )
-            ctxpact_model="qwen-27b-g-fast"
             ;;
-        "qwen-27b-s-long")
+        "qwen3.8-27b-long")
             command_args+=(
                 ${qwen_args[@]}
                 -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S"
@@ -187,8 +170,21 @@ autoload() {
                 -mm "${model_dir}/qwen/ista-daslab/mmproj-Qwen3.8-27B-BF16.gguf"
                 --spec-type "draft-mtp"
                 -c 163840
+                -lm none
             )
-            ctxpact_model="qwen-27b-g-long"
+            ;;
+        "qwen4-35b")
+            command_args+=(
+                ${qwen_args[@]}
+                -a "Qwen4-35B-A3B-UD-IQ3_S"
+                -m "${model_dir}/qwen/unsloth/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf"
+                -mm "${model_dir}/qwen/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
+                --spec-type "draft-mtp"
+                -c 131072
+                -lm mmap
+                -lzm on
+                -ot per_layer_token_embd=CPU
+            )
             ;;
         *) die "Incorrect model name: ${model}";;
     esac
