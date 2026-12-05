@@ -171,6 +171,7 @@ autoload() {
                 --spec-type "draft-mtp"
                 -c 163840
                 -lm none
+                -ot "blk\.0\.ffn_(gate|up|down)\.weight=CPU"
             )
             ;;
         "qwen4-35b")
