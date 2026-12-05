@@ -19,10 +19,13 @@ set expandtab
 set ignorecase
 set smartcase
 
-" Show column indicator 
+" Show row/column indicators
+set cursorline
 "set colorcolumn=80
 
 " Colour
+highlight CursorLine cterm=none ctermbg=235
+highlight CursorLineNr cterm=none ctermbg=235 ctermfg=yellow
 "highlight LineNr ctermfg=darkgrey
 "highlight NonText ctermfg=darkgrey
 
