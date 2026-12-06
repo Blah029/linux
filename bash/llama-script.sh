@@ -200,10 +200,11 @@ autoload() {
             --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
             -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
             --spec-type "draft-mtp"
-            -c 81920
+            -c 131027
             -lm mmap
             -lzm on
             -ot per_layer_token_embd=CPU
+            -ot "blk\.(6|17|18|19|20|21|22|23|24|25|26)\.ffn_.*_exps=CPU"
         );;
         *) die "Incorrect model name: ${model}";;
     esac
