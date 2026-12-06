@@ -18,7 +18,7 @@ Options:
     -m, --model <model>         Large language model. Default qwen-27-r
                                     gemma-4-26b       - Gemma 4 26B A4B
                                     qwen3.8-27b-fast - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_XXS
-                                    qwen3.8-27b-long - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_S
+                                    qwen3.8-27b-swift - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_S
     -l, --layers <gguf file>    Print tensor override argument in descending layer size
 EOF
     exit
@@ -39,7 +39,7 @@ parse_arguments() {
     tools_flag=false
     layers_flag=false
     command_source="huggingface"
-    model="qwen3.8-27b-long"
+    model="qwen3.8-27b-swift"
     ctxpact_model="${model}"
     
     # Parse flags and named parameters
@@ -173,15 +173,7 @@ autoload() {
             -mm "${model_dir}/gemma/unsloth/mmproj-gemma-4-26B-A4B-it-qat-F16.gguf"
             --spec-type "draft-mtp"
         );;  
-        "qwen3.8-27b-fast") command_args+=(
-            ${qwen_args[@]}
-            -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_XXS"
-            -m "${model_dir}/qwen3.8/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf"
-            --spec-type "draft-mtp"
-            -c 106496
-            -lm none
-        );;
-        "qwen3.8-27b-long") command_args+=(
+        "qwen3.8-27b-swift") command_args+=(
             ${qwen_args[@]}
             -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S"
             -m "${model_dir}/qwen3.8/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf"
@@ -191,19 +183,16 @@ autoload() {
             -lm none
             -ot "blk\.(37|58)\.ffn_.*=CPU"
         );;
-        "qwen3.8-27b-unsloth")
-            command_args+=(
-                ${qwen_args[@]}
-                -a "Qwen3.8-27B-UD-Q3_K_XL"
-                -m "${model_dir}/qwen3.8/unsloth/Qwen3.8-27B-UD-Q3_K_XL.gguf"
-                -mm "${model_dir}/qwen3.8/ista-daslab/mmproj-Qwen3.8-27B-BF16.gguf"
-                --spec-type "draft-mtp"
-                -c 196608
-                -lm none
-                -ot "blk\.(63|65)\.ffn_.*=CPU"
-            )
-            ctxpact_model="qwen3.8-27b-long"
-            ;;
+        "qwen3.8-27b-unsloth") command_args+=(
+            ${qwen_args[@]}
+            -a "Qwen3.8-27B-UD-IQ4_XS"
+            -m "${model_dir}/qwen3.8/unsloth/Qwen3.8-27B-UD-IQ4_XS.gguf"
+            -mm "${model_dir}/qwen3.8/ista-daslab/mmproj-Qwen3.8-27B-BF16.gguf"
+            --spec-type "draft-mtp"
+            -c 147456
+            -lm none
+            -ot "blk\.(58|59|63|60)\.ffn_.*=CPU"
+        );;
         "qwen4-35b") command_args+=(
             ${qwen_args[@]}
             -a "Qwen4-35B-A3B-UD-IQ3_S"
@@ -211,7 +200,7 @@ autoload() {
             --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
             -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
             --spec-type "draft-mtp"
-            -c 131072
+            -c 81920
             -lm mmap
             -lzm on
             -ot per_layer_token_embd=CPU
