@@ -15,10 +15,11 @@ Options:
                                     github-vulkan   - Run downloaded GitHub Vulkan release
                                     github-rocm     - Run downloaded GitHub ROCm release
                                     huggingface     - Run HugginFace realease installed from llama.app
-    -m, --model <model>         Large language model. Default qwen-27-r
-                                    gemma-4-26b       - Gemma 4 26B A4B
-                                    qwen3.8-27b-fast - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_XXS
-                                    qwen3.8-27b-swift - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_S
+    -m, --model <model>         Large language model. Default qwen4-35b
+                                    gemma-4-26b         - Gemma 4 26B A4B
+                                    qwen3.8-27b-swift   - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_S
+                                    qwen3.8-27b-unsloth - unsloth Qwen3.8 27B UD IQ4_XS
+                                    qwen4-35b           - unsloth Qwen4 35B A3B UD IQ3_S
     -l, --layers <gguf file>    Print tensor override argument in descending layer size
 EOF
     exit
@@ -39,7 +40,7 @@ parse_arguments() {
     tools_flag=false
     layers_flag=false
     command_source="huggingface"
-    model="qwen3.8-27b-swift"
+    model="qwen4-35b"
     ctxpact_model="${model}"
     
     # Parse flags and named parameters
