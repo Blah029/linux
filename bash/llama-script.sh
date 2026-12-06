@@ -19,6 +19,7 @@ Options:
                                     gemma-4-26b       - Gemma 4 26B A4B
                                     qwen3.8-27b-fast - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_XXS
                                     qwen3.8-27b-long - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_S
+    -l, --layers <gguf file>    Print tensor override argument in descending layer size
 EOF
     exit
 }
@@ -35,7 +36,8 @@ parse_arguments() {
     # Defaults
     llama_help_flag=false
     verbose_flag=false
-    all_flag=false
+    tools_flag=false
+    layers_flag=false
     command_source="huggingface"
     model="qwen3.8-27b-long"
     ctxpact_model="${model}"
@@ -46,7 +48,7 @@ parse_arguments() {
             -h | --help) usage;;
             --llama-help) llama_help_flag=true;;
             -v | --verbose) verbose_flag=true;;
-            -a | --all) all_flag=true;;
+            -a | --all) tools_flag=true;;
             -s | --source)
                 command_source="${2-}"
                 shift
@@ -54,6 +56,11 @@ parse_arguments() {
             -m | --model)
                 model="${2-}"
                 ctxpact_model="${model}"
+                shift
+                ;;
+            -l | --layers)
+                model="${2-}"
+                layers_flag=true
                 shift
                 ;;
             # Exit if an unexpected option is passed
@@ -81,6 +88,20 @@ kill_processes(){
     # Image generation
     pkill -f sd-server
     sleep 1
+}
+
+
+print_layers() {
+    source $HOME/.venvs/gguf/bin/activate && python3 -c "
+import sys, re, collections, gguf
+b = collections.Counter()
+for t in gguf.GGUFReader(sys.argv[1]).tensors:
+    m = re.match(r'blk\.(\d+)\.ffn_',t.name)
+    if m:
+        b[int(m[1])]+=int(t.n_bytes)
+print('blk\\\\.(%s)\\\\.ffn_.*=CPU' % '|'.join(str(k) for k, _ in b.most_common()))
+print('Skip layer %s if GGUF includes MTP' % max(b))
+    " "${model}" && deactivate
 }
 
 
@@ -152,42 +173,49 @@ autoload() {
             -mm "${model_dir}/gemma/unsloth/mmproj-gemma-4-26B-A4B-it-qat-F16.gguf"
             --spec-type "draft-mtp"
         );;  
-        "qwen3.8-27b-fast")
+        "qwen3.8-27b-fast") command_args+=(
+            ${qwen_args[@]}
+            -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_XXS"
+            -m "${model_dir}/qwen3.8/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf"
+            --spec-type "draft-mtp"
+            -c 106496
+            -lm none
+        );;
+        "qwen3.8-27b-long") command_args+=(
+            ${qwen_args[@]}
+            -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S"
+            -m "${model_dir}/qwen3.8/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf"
+            -mm "${model_dir}/qwen3.8/ista-daslab/mmproj-Qwen3.8-27B-BF16.gguf"
+            --spec-type "draft-mtp"
+            -c 196608
+            -lm none
+            -ot "blk\.(37|58)\.ffn_.*=CPU"
+        );;
+        "qwen3.8-27b-unsloth")
             command_args+=(
                 ${qwen_args[@]}
-                -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_XXS"
-                -m "${model_dir}/qwen/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf"
+                -a "Qwen3.8-27B-UD-Q3_K_XL"
+                -m "${model_dir}/qwen3.8/unsloth/Qwen3.8-27B-UD-Q3_K_XL.gguf"
+                -mm "${model_dir}/qwen3.8/ista-daslab/mmproj-Qwen3.8-27B-BF16.gguf"
                 --spec-type "draft-mtp"
-                -c 106496
+                -c 196608
                 -lm none
+                -ot "blk\.(63|65)\.ffn_.*=CPU"
             )
+            ctxpact_model="qwen3.8-27b-long"
             ;;
-        "qwen3.8-27b-long")
-            command_args+=(
-                ${qwen_args[@]}
-                -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S"
-                -m "${model_dir}/qwen/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf"
-                -mm "${model_dir}/qwen/ista-daslab/mmproj-Qwen3.8-27B-BF16.gguf"
-                --spec-type "draft-mtp"
-                -c 163840
-                -lm none
-                -ot "blk\.0\.ffn_(gate|up|down)\.weight=CPU"
-            )
-            ;;
-        "qwen4-35b")
-            command_args+=(
-                ${qwen_args[@]}
-                -a "Qwen4-35B-A3B-UD-IQ3_S"
-                -m "${model_dir}/qwen/unsloth/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf"
-                --ple "${model_dir}/qwen/unsloth/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
-                -mm "${model_dir}/qwen/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
-                --spec-type "draft-mtp"
-                -c 131072
-                -lm mmap
-                -lzm on
-                -ot per_layer_token_embd=CPU
-            )
-            ;;
+        "qwen4-35b") command_args+=(
+            ${qwen_args[@]}
+            -a "Qwen4-35B-A3B-UD-IQ3_S"
+            -m "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf"
+            --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
+            -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
+            --spec-type "draft-mtp"
+            -c 131072
+            -lm mmap
+            -lzm on
+            -ot per_layer_token_embd=CPU
+        );;
         *) die "Incorrect model name: ${model}";;
     esac
 }
@@ -210,22 +238,26 @@ main() {
         --port 8080
     )
 
-    # Load model preferences
-    autoload
-    # Act on flags
-    if [[ $llama_help_flag == true ]]; then
-        command_args=(--help)
-        all_flag=false
+    if [[ $layers_flag == true ]]; then
+        print_layers
+    else
+        # Load model preferences
+        autoload
+        # Act on flags
+        if [[ $llama_help_flag == true ]]; then
+            command_args=(--help)
+            tools_flag=false
+        fi
+        if [[ $verbose_flag == true ]]; then
+            command_args+=(-lv 4)
+        fi
+        if [[ $tools_flag == true ]]; then
+            kill_processes
+            tools
+        fi
+       # Launch llama.cpp
+       ${command} ${command_args[@]}
     fi
-    if [[ $verbose_flag == true ]]; then
-        command_args+=(-lv 4)
-    fi
-    if [[ $all_flag == true ]]; then
-        kill_processes
-        tools
-    fi
-    # Launch llama.cpp
-    ${command} ${command_args[@]}
 }
 
 
