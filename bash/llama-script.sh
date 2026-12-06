@@ -179,6 +179,7 @@ autoload() {
                 ${qwen_args[@]}
                 -a "Qwen4-35B-A3B-UD-IQ3_S"
                 -m "${model_dir}/qwen/unsloth/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf"
+                --ple "${model_dir}/qwen/unsloth/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
                 -mm "${model_dir}/qwen/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
                 --spec-type "draft-mtp"
                 -c 131072
