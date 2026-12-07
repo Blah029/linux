@@ -15,12 +15,15 @@ Options:
                                     github-vulkan   - Run downloaded GitHub Vulkan release
                                     github-rocm     - Run downloaded GitHub ROCm release
                                     huggingface     - Run HugginFace realease installed from llama.app
-    -m, --model <model>         Large language model. Default qwen4-35b
+    -m, --model <model>         Large language model. Default qwen4-35b-unsloth
                                     gemma-4-26b         - Gemma 4 26B A4B
                                     qwen3.8-27b-swift   - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_S
                                     qwen3.8-27b-unsloth - unsloth Qwen3.8 27B UD IQ4_XS
-                                    qwen4-35b           - unsloth Qwen4 35B A3B UD IQ3_S
-    -l, --layers <gguf file>    Print tensor override argument in descending layer size
+                                    qwen4-35b-unsloth           - unsloth Qwen4 35B A3B UD IQ3_S
+    --dense-tesnsor <gguf path> Print tensor override argument for dense models
+                                    ~/applications/llama-cpp/models/<gguf path>
+    --moe-tesnsor <gguf path>   Print tensor override argument for moe models
+                                    ~/applications/llama-cpp/models/<gguf path>
 EOF
     exit
 }
@@ -38,10 +41,10 @@ parse_arguments() {
     llama_help_flag=false
     verbose_flag=false
     tools_flag=false
-    layers_flag=false
     command_source="huggingface"
-    model="qwen4-35b"
+    model="qwen4-35b-unsloth"
     ctxpact_model="${model}"
+    tensor_type=false
     
     # Parse flags and named parameters
     while :; do
@@ -59,9 +62,14 @@ parse_arguments() {
                 ctxpact_model="${model}"
                 shift
                 ;;
-            -l | --layers)
+            --dense-tensor)
                 model="${2-}"
-                layers_flag=true
+                tensor_type="dense"
+                shift
+                ;;
+            --moe-tensor)
+                model="${2-}"
+                tensor_type="moe"
                 shift
                 ;;
             # Exit if an unexpected option is passed
@@ -93,16 +101,31 @@ kill_processes(){
 
 
 print_layers() {
-    source $HOME/.venvs/gguf/bin/activate && python3 -c "
+    if [[ $tensor_type == "dense" ]]; then
+        python_code="
 import sys, re, collections, gguf
 b = collections.Counter()
 for t in gguf.GGUFReader(sys.argv[1]).tensors:
     m = re.match(r'blk\.(\d+)\.ffn_',t.name)
     if m:
         b[int(m[1])]+=int(t.n_bytes)
+        print(t.name)
 print('blk\\\\.(%s)\\\\.ffn_.*=CPU' % '|'.join(str(k) for k, _ in b.most_common()))
-print('Skip layer %s if GGUF includes MTP' % max(b))
-    " "${model}" && deactivate
+print('Skip layer %s if GGUF includes MTP' % max(b))"
+    elif [[ $tensor_type == "moe" ]]; then
+        python_code="
+import sys, re, collections, gguf
+b = collections.Counter()
+for t in gguf.GGUFReader(sys.argv[1]).tensors:
+    m = re.match(r'blk\.(\d+)\.ffn_.*_exps',t.name)
+    if m:
+        b[int(m[1])]+=int(t.n_bytes)
+        print(t.name)
+print('blk\\\\.(%s)\\\\.ffn_.*_exps=CPU' % '|'.join(str(k) for k, _ in b.most_common()))
+print('Skip layer %s if GGUF includes MTP' % max(b))"
+    fi
+    source $HOME/.venvs/gguf/bin/activate && python3 -c "${python_code}" \
+        "$HOME/applications/llama-cpp/models/${model}" && deactivate
 }
 
 
@@ -178,7 +201,7 @@ autoload() {
             ${qwen_args[@]}
             -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S"
             -m "${model_dir}/qwen3.8/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf"
-            -mm "${model_dir}/qwen3.8/ista-daslab/mmproj-Qwen3.8-27B-BF16.gguf"
+            -mm "${model_dir}/qwen3.8/unsloth/mmproj-Qwen3.8-27B-BF16.gguf"
             --spec-type "draft-mtp"
             -c 196608
             -lm none
@@ -188,24 +211,37 @@ autoload() {
             ${qwen_args[@]}
             -a "Qwen3.8-27B-UD-IQ4_XS"
             -m "${model_dir}/qwen3.8/unsloth/Qwen3.8-27B-UD-IQ4_XS.gguf"
-            -mm "${model_dir}/qwen3.8/ista-daslab/mmproj-Qwen3.8-27B-BF16.gguf"
+            -mm "${model_dir}/qwen3.8/unsloth/mmproj-Qwen3.8-27B-BF16.gguf"
             --spec-type "draft-mtp"
             -c 147456
             -lm none
-            -ot "blk\.(58|59|63|60)\.ffn_.*=CPU"
+            -ot "blk\.(58|59|63)\.ffn_.*=CPU"
         );;
-        "qwen4-35b") command_args+=(
+        "qwen4-35b-gsqrco") command_args+=(
+            ${qwen_args[@]}
+            -a "Qwen4-35B-A3B-GSQ-RCO-IQ3_S"
+            -m "${model_dir}/qwen4/ista-daslab/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf"
+            --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
+            -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
+            --spec-type "draft-mtp"
+            -c 196608
+            -lm mmap
+            -lzm on
+            -ot per_layer_token_embd=CPU
+            -ot "blk\.(5|6|7|10|14|16|17|19|20|21|23)\.ffn_.*_exps=CPU"
+        );;
+        "qwen4-35b-unsloth") command_args+=(
             ${qwen_args[@]}
             -a "Qwen4-35B-A3B-UD-IQ3_S"
             -m "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf"
-            --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
+            --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
             -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
             --spec-type "draft-mtp"
             -c 131027
             -lm mmap
             -lzm on
             -ot per_layer_token_embd=CPU
-            -ot "blk\.(6|17|18|19|20|21|22|23|24|25|26)\.ffn_.*_exps=CPU"
+            -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26)\.ffn_.*_exps=CPU"
         );;
         *) die "Incorrect model name: ${model}";;
     esac
@@ -229,7 +265,7 @@ main() {
         --port 8080
     )
 
-    if [[ $layers_flag == true ]]; then
+    if [[ $tensor_type != false ]]; then
         print_layers
     else
         # Load model preferences
