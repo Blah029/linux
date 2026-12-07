@@ -3,10 +3,10 @@
 ## Environment
 
 - Pi Coding Agent is running in a Docker container
-- Changes outside /workspace will not persist
-- Report any environment changes and provide equivalent dockerfile commands
+- Changes outside /workspace will not survive a mode switch
+- Report environment changes and provide equivalent dockerfile commands for reproducibility
 - Leave working tree unstaged and uncommitted
-- Use available tools
+- Use tools and subagents
 
 ## Tone
 
