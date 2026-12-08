@@ -27,9 +27,9 @@ die() {
 
 parse_arguments() {
     # Defaults
-    write_flag=false
     build_flag=false
     force_flag=false
+    workspace_mode=":ro"
     tag=""
     dockerfile="Dockerfile.pi"
     
@@ -37,9 +37,9 @@ parse_arguments() {
     while :; do
         case "${1-}" in
             -h | --help) usage;;
-            -w | --write) write_flag=true;;
             -b | --build) build_flag=true;;
             -f | --force) force_flag=true;;
+            -w | --write) workspace_mode="";;
             -t | --tag)
                 tag=":${2-}"
                 dockerfile="Dockerfile.${tag#:}"
@@ -104,7 +104,9 @@ main() {
     )
     core_mounts=(
         -v "$HOME/Documents/github/linux/docker/pi-coding-agent/AGENTS.md:/root/.pi/agent/AGENTS.md"
+        -v "$HOME/Documents/github/pi-coding-agent/testcases:/testcases${workspace_mode}"
         -v "$HOME/.vimrc:/root/.vimrc:ro"
+        -v "$PWD:/workspace${workspace_mode}"
     )
     supplementary_mounts=(
         -v "$HOME/applications:/mnt/applications:ro"
@@ -120,12 +122,6 @@ main() {
     for item in "$HOME/.pi/agent"/*; do 
         core_mounts+=(-v "$HOME/.pi/agent/${item##*/}:/root/.pi/agent/${item##*/}")
     done
-    # Set read/write permissions
-    if [[ ${write_flag} == true ]]; then
-        core_mounts+=(-v "$PWD:/workspace")
-    else
-        core_mounts+=(-v "$PWD:/workspace:ro")
-    fi
     # Rebuild image on flag
     if [[ ${build_flag} == true ]]; then
         rebuild

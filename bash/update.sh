@@ -39,14 +39,6 @@ parse_arguments() {
 }
 
 
-docker_containers=(
-    anythingllm
-    searxng
-)
-# Ignored containers
-#   lore
-
-
 main() {
     # DNF
     echo -e "\n[DNF]"
@@ -55,12 +47,25 @@ main() {
     echo -e "\n[Flatpak]"
     sudo flatpak update -y
     # Docker
-    for container in ${docker_containers[@]}; do(
+    running_containers=(
+        anythingllm
+        searxng
+    )
+    stoped_containers=(
+        lore
+    )
+    for container in ${running_containers[@]}; do(
         echo -e "\n[Docker - $container]"
         cd $HOME/applications/$container && \
         docker compose down && \
         docker compose pull && \
         docker compose up -d
+    ); done
+    for container in ${stoped_containers[@]}; do(
+        echo -e "\n[Docker - $container]"
+        cd $HOME/applications/$container && \
+        docker compose down && \
+        docker compose pull
     ); done
     cd $HOME
     # Other

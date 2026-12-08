@@ -19,7 +19,8 @@ Options:
                                     gemma-4-26b         - Gemma 4 26B A4B
                                     qwen3.8-27b-swift   - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_S
                                     qwen3.8-27b-unsloth - unsloth Qwen3.8 27B UD IQ4_XS
-                                    qwen4-35b-unsloth           - unsloth Qwen4 35B A3B UD IQ3_S
+                                    qwen4-35b-gsqrco    - ista-daslab Qwen4 35B-A3B GSQ-RCO IQ3_S
+                                    qwen4-35b-unsloth   - unsloth Qwen4 35B-A3B UD IQ3_S
     --dense-tesnsor <gguf path> Print tensor override argument for dense models
                                     ~/applications/llama-cpp/models/<gguf path>
     --moe-tesnsor <gguf path>   Print tensor override argument for moe models
