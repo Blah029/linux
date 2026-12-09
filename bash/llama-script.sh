@@ -177,6 +177,7 @@ autoload() {
     qwen_args=(
         -ctk q5_0
         -ctv q5_0
+        -lm none
         -ctkd q5_0
         -ctvd q5_0
         -ngld all
@@ -205,7 +206,6 @@ autoload() {
             -mm "${model_dir}/qwen3.8/unsloth/mmproj-Qwen3.8-27B-BF16.gguf"
             --spec-type "draft-mtp"
             -c 196608
-            -lm none
             -ot "blk\.(37|58)\.ffn_.*=CPU"
         );;
         "qwen3.8-27b-unsloth") command_args+=(
@@ -215,7 +215,6 @@ autoload() {
             -mm "${model_dir}/qwen3.8/unsloth/mmproj-Qwen3.8-27B-BF16.gguf"
             --spec-type "draft-mtp"
             -c 147456
-            -lm none
             -ot "blk\.(58|59|63)\.ffn_.*=CPU"
         );;
         "qwen4-35b-gsqrco") command_args+=(
@@ -226,7 +225,6 @@ autoload() {
             -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
             --spec-type "draft-mtp"
             -c 196608
-            -lm mmap
             -lzm on
             -ot per_layer_token_embd=CPU
             -ot "blk\.(5|6|7|10|14|16|17|19|20|21|23)\.ffn_.*_exps=CPU"
@@ -239,7 +237,6 @@ autoload() {
             -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
             --spec-type "draft-mtp"
             -c 131027
-            -lm mmap
             -lzm on
             -ot per_layer_token_embd=CPU
             -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26)\.ffn_.*_exps=CPU"
