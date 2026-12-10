@@ -8,9 +8,10 @@ Usage: $(basename "${BASH_SOURCE[0]}") [options]
 
 Options:
     -h, --help                      Print help and exit
-    -w, --write                     Mount the working directory with write permissions
+    -n, --new                       Remove outdated imlementation specs
     -b, --build                     Rebuild the pi-sandbox image
     -f, --force                     Force rebuild without build cache
+    -w, --write                     Mount the working directory with write permissions
     -t, --tag <tag>                 Run pi-sandbox:<tag> image. Default ""
     -d, --dockerfile <name>         Name of docker file. Default Dockerfile.pi
 EOF
@@ -27,6 +28,7 @@ die() {
 
 parse_arguments() {
     # Defaults
+    new_flag=false
     build_flag=false
     force_flag=false
     workspace_mode=":ro"
@@ -38,6 +40,7 @@ parse_arguments() {
         case "${1-}" in
             -h | --help) usage;;
             -b | --build) build_flag=true;;
+            -n | --new) new_flag=true;;
             -f | --force) force_flag=true;;
             -w | --write) workspace_mode="";;
             -t | --tag)
@@ -104,7 +107,8 @@ main() {
     )
     core_mounts=(
         -v "$HOME/Documents/github/linux/docker/pi-coding-agent/AGENTS.md:/root/.pi/agent/AGENTS.md"
-        -v "$HOME/Documents/github/pi-coding-agent/testcases:/testcases${workspace_mode}"
+        -v "${docker_directory}/specs:/specs"
+        -v "${docker_directory}/testcases:/testcases${workspace_mode}"
         -v "$HOME/.vimrc:/root/.vimrc:ro"
         -v "$PWD:/workspace${workspace_mode}"
     )
@@ -122,6 +126,10 @@ main() {
     for item in "$HOME/.pi/agent"/*; do 
         core_mounts+=(-v "$HOME/.pi/agent/${item##*/}:/root/.pi/agent/${item##*/}")
     done
+    # Clean specs on flag
+    if [[ ${new_flag} == true ]]; then
+        rm -f "${docker_directory}/specs"/*
+    fi
     # Rebuild image on flag
     if [[ ${build_flag} == true ]]; then
         rebuild
