@@ -197,8 +197,6 @@ autoload() {
         -ctkd q8_0
         -ctvd q8_0
         --temp 1.0
-        --top-k 0
-        --top-p 1.0
         --min-p 0.0
         --spec-draft-n-max 2
     )
@@ -262,6 +260,8 @@ autoload() {
             --spec-type "draft-dspark"
             -c 147456
             -ot "blk\.(0|1|2|3)\.ffn_.*_exps=CPU"
+            --top-k 20
+            --top-p 0.95
         );;
         "inkling-2-unsloth") command_args+=(
             ${qwen_args[@]}
@@ -272,6 +272,8 @@ autoload() {
             --spec-type "draft-dspark"
             -c 131027
             -ot "blk\.(20|21|22|0|1)\.ffn_.*_exps=CPU"
+            --top-k 0
+            --top-p 1.0
         );;
         *) die "Incorrect model name: ${model}";;
     esac
