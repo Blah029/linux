@@ -12,15 +12,17 @@ Options:
     -v, --verbose               Enable verbose output
     -a, --all                   Run all supporting tools
     -s, --source <repository>   Binary source. Default github
-                                    github-vulkan   - Run downloaded GitHub Vulkan release
-                                    github-rocm     - Run downloaded GitHub ROCm release
-                                    huggingface     - Run HugginFace realease installed from llama.app
+                                    github-vulkan       - Run downloaded GitHub Vulkan release
+                                    github-rocm         - Run downloaded GitHub ROCm release
+                                    huggingface         - Run HugginFace realease installed from llama.app
     -m, --model <model>         Large language model. Default qwen4-35b-unsloth
                                     gemma-4-26b         - Gemma 4 26B A4B
                                     qwen3.8-27b-swift   - ukisai Swift 1.5 Qwen3.8 27B GSQ RCO IQ3_S
                                     qwen3.8-27b-unsloth - unsloth Qwen3.8 27B UD IQ4_XS
                                     qwen4-35b-gsqrco    - ista-daslab Qwen4 35B-A3B GSQ-RCO IQ3_S
                                     qwen4-35b-unsloth   - unsloth Qwen4 35B-A3B UD IQ3_S
+                                    inkling-2-swift     - ukisai Swift Inkling 2 Mini IQ4_XS
+                                    inkling-2-unsloth   - unsloth Inkling 2 Mini UD IQ4_XS
     --dense-tesnsor <gguf path> Print tensor override argument for dense models
                                     ~/applications/llama-cpp/models/<gguf path>
     --moe-tesnsor <gguf path>   Print tensor override argument for moe models
@@ -169,7 +171,6 @@ autoload() {
         -ncmoe 7
         -ctk q8_0
         -ctv q8_0
-        -ngld all
         --temp 1.0
         --top-k 64
         --top-p 0.95
@@ -180,7 +181,6 @@ autoload() {
         -lm none
         -ctkd q5_0
         -ctvd q5_0
-        -ngld all
         --temp 1.0
         --top-k 20
         --top-p 0.95
@@ -189,6 +189,18 @@ autoload() {
         --repeat-penalty 1.0
         --spec-draft-n-max 2
         --reasoning-preserve
+    )
+    inkling_args=(
+        -ctk q8_0
+        -ctv q8_0
+        -lm none
+        -ctkd q8_0
+        -ctvd q8_0
+        --temp 1.0
+        --top-k 0
+        --top-p 1.0
+        --min-p 0.0
+        --spec-draft-n-max 2
     )
     case "${model}" in
         "gemma-4-26b") command_args+=(
@@ -241,6 +253,26 @@ autoload() {
             -ot per_layer_token_embd=CPU
             -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26)\.ffn_.*_exps=CPU"
         );;
+        "inkling-2-swift") command_args+=(
+            ${qwen_args[@]}
+            -a "Swift-Inkling-2-Mini-IQ4_XS"
+            -m "${model_dir}/inkling-2/ukisai/Swift-Inkling-2-Mini-IQ4_XS.gguf"
+            -md "${model_dir}/inkling-2/unsloth/dspark-Inkling-2-Mini-Q8_0.gguf"
+            -mm "${model_dir}/inkling-2/unsloth/mmproj-Inkling-2-Mini-BF16.gguf"
+            --spec-type "draft-dspark"
+            -c 147456
+            -ot "blk\.(0|1|2|3)\.ffn_.*_exps=CPU"
+        );;
+        "inkling-2-unsloth") command_args+=(
+            ${qwen_args[@]}
+            -a "Inkling-2-Mini-UD-IQ4_XS"
+            -m "${model_dir}/inkling-2/unsloth/Inkling-2-Mini-UD-IQ4_XS.gguf"
+            -md "${model_dir}/inkling-2/unsloth/dspark-Inkling-2-Mini-Q8_0.gguf"
+            -mm "${model_dir}/inkling-2/unsloth/mmproj-Inkling-2-Mini-BF16.gguf"
+            --spec-type "draft-dspark"
+            -c 131027
+            -ot "blk\.(20|21|22|0|1)\.ffn_.*_exps=CPU"
+        );;
         *) die "Incorrect model name: ${model}";;
     esac
 }
@@ -255,6 +287,7 @@ main() {
         -ngl all
         -fit off
         -td 8
+        -ngld all
         -ctxcp 2
         -cram 4096
         --context-shift
