@@ -71,10 +71,11 @@ main() {
     # Other
     echo -e "\n[Llama.cpp]"
     llama update
-    echo -e "\n[Pi Coding Agent]"
-    sudo npm --prefix /usr/local install -g --ignore-scripts --min-release-age=0 @earendil-works/pi-coding-agent
-    echo -e "\n[Pi Coding Agent Sandbox]"
-    pi-docker.sh -b -f
+    echo -e "\n[Pi Coding Agent] - stay at v1.9.0, full screen ads in v1.9.1"
+    # echo -e "\n[Pi Coding Agent]"
+    # sudo npm --prefix /usr/local install -g --ignore-scripts --min-release-age=0 @earendil-works/pi-coding-agent
+    # echo -e "\n[Pi Coding Agent Sandbox]"
+    # pi-docker.sh -b -f
     echo -e "\n[ArtCraft apps]"
     update-artcraft.sh -y
 }

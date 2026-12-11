@@ -76,8 +76,10 @@ rebuild() {
     if [[ ${force_flag} == true ]]; then
         build_args+=( --no-cache)
     else
-        pi_version="$(npm view @earendil-works/pi-coding-agent version)" \
-            || die "Could not determine latest pi-coding-agent version"
+        # Stay at v1.9.0, full screen ads in v1.9.1
+        # pi_version="$(npm view @earendil-works/pi-coding-agent version)" \
+        #     || die "Could not determine latest pi-coding-agent version"
+        pi_version="1.9.0"
         build_args+=(--build-arg "PI_VERSION=${pi_version}")
         if [[ "${tag}" == "" ]]; then
             build_args+=(--pull)
