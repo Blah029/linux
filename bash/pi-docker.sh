@@ -147,6 +147,7 @@ main() {
             
     # Run pi
     docker run "${docker_args[@]}" \
+        -e PI_OFFLINE=1 \
         "${core_mounts[@]}" \
         "${supplementary_mounts[@]}" \
         "${situational_mounts[@]}" \
