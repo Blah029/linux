@@ -120,11 +120,11 @@ print('Skip layer %s if GGUF includes MTP' % max(b))"
 import sys, re, collections, gguf
 b = collections.Counter()
 for t in gguf.GGUFReader(sys.argv[1]).tensors:
-    m = re.match(r'blk\.(\d+)\.ffn_.*_exps',t.name)
+    m = re.match(r'blk\.(\d+)\.ffn_.*_exps.weight',t.name)
     if m:
         b[int(m[1])]+=int(t.n_bytes)
         print(t.name)
-print('blk\\\\.(%s)\\\\.ffn_.*_exps=CPU' % '|'.join(str(k) for k, _ in b.most_common()))
+print('blk\\\\.(%s)\\\\.ffn_.*_exps.weight=CPU' % '|'.join(str(k) for k, _ in b.most_common()))
 print('Skip layer %s if GGUF includes MTP' % max(b))"
     fi
     source $HOME/.venvs/gguf/bin/activate && python3 -c "${python_code}" \
@@ -237,7 +237,7 @@ autoload() {
             -c 196608
             -lzm on
             -ot per_layer_token_embd=CPU
-            -ot "blk\.(5|6|7|10|14|16|17|19|20|21|23)\.ffn_.*_exps=CPU"
+            -ot "blk\.(5|6|7|10|14|16|17|19|20|21|23)\.ffn_.*_exps.weight=CPU"
         );;
         "qwen4-35b-unsloth") command_args+=(
             ${qwen_args[@]}
@@ -249,7 +249,7 @@ autoload() {
             -c 131027
             -lzm on
             -ot per_layer_token_embd=CPU
-            -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26)\.ffn_.*_exps=CPU"
+            -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26)\.ffn_.*_exps.weight=CPU"
         );;
         "inkling-2-swift") command_args+=(
             ${qwen_args[@]}
@@ -259,7 +259,7 @@ autoload() {
             -mm "${model_dir}/inkling-2/unsloth/mmproj-Inkling-2-Mini-BF16.gguf"
             --spec-type "draft-dspark"
             -c 147456
-            -ot "blk\.(0|1|2|3)\.ffn_.*_exps=CPU"
+            -ot "blk\.(0|1|2|3)\.ffn_.*_exps.weight=CPU"
             --top-k 20
             --top-p 0.95
         );;
@@ -271,7 +271,7 @@ autoload() {
             -mm "${model_dir}/inkling-2/unsloth/mmproj-Inkling-2-Mini-BF16.gguf"
             --spec-type "draft-dspark"
             -c 131027
-            -ot "blk\.(20|21|22|0|1)\.ffn_.*_exps=CPU"
+            -ot "blk\.(20|21|22|0|1|2|3)\.ffn_.*_exps.weight=CPU"
             --top-k 0
             --top-p 1.0
         );;
