@@ -24,6 +24,8 @@ set cursorline
 "set colorcolumn=80
 
 " Colour
+set t_Co=256
+highlight Normal ctermfg=white
 highlight CursorLine cterm=none ctermbg=235
 highlight CursorLineNr cterm=none ctermbg=235 ctermfg=yellow
 "highlight LineNr ctermfg=darkgrey
