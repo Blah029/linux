@@ -1,0 +1,7 @@
+# Pi coding agent
+FROM pi-sandbox:latest
+# Packages
+RUN dnf install -y tesseract tesseract-langpack-eng poppler-utils
+
+WORKDIR /workspace
+ENTRYPOINT ["pi"]

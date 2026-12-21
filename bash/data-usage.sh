@@ -8,9 +8,8 @@ Usage: $(basename "${BASH_SOURCE[0]}") [options]
 
 Options:
     -h, --help                  Print help and exit
-    -i, --interface [interface] Network interface. Default 1
-                                    0 - eno1 (ethernet)
-                                    1 - wlan0 (wifi)
+    -i, --interface [interface] Network interface. Default 0
+                                    0 - wlan0 (wifi)
                                     empty - all interfaces
     -y, --year <year>           Filter by year. Default start year of the billing period
     -m, --month <month>         Filter by month. Default start month of the billing period
@@ -35,7 +34,7 @@ die() {
 
 parse_arguments() {
     # Defaults
-    interface=1
+    interface=0
     year=$(date +%Y)
     month=$(date +%-m)
     day=24

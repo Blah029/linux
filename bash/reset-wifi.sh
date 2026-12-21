@@ -23,7 +23,7 @@ die() {
 
 parse_arguments() {
     # Defaults
-    bus="0000:05:00.0"
+    bus="0000:83:00.0"
 
     # Parse flags and named parameters
     while :; do

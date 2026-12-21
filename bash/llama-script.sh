@@ -225,7 +225,7 @@ autoload() {
             -mm "${model_dir}/qwen3.8/unsloth/mmproj-Qwen3.8-27B-BF16.gguf"
             --spec-type "draft-mtp"
             -c 147456
-            -ot "blk\.(58|59|63)\.ffn_.*=CPU"
+            -ot "blk\.(58|59|63|60)\.ffn_.*=CPU"
         );;
         "qwen4-35b-gsqrco") command_args+=(
             ${qwen_args[@]}

@@ -46,6 +46,7 @@ parse_arguments() {
 main() {
     if [[ $undo_flag == false ]]; then
         echo -e "\nEnabling CPU power monitoring..."
+        sudo chmod o+r /sys/class/powercap/intel-rapl:0:0/energy_uj
         sudo chmod o+r /sys/class/powercap/intel-rapl\:0/energy_uj
         #echo -e "\nSetting GPU performace level to high..."
         #echo high | sudo tee /sys/class/drm/card1/device/power_dpm_force_performance_level
