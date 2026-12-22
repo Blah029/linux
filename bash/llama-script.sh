@@ -161,7 +161,7 @@ autoload() {
     case ${command_source} in
         "github-vulkan") command="$HOME/applications/llama-cpp/binary/vulkan/llama-server";;
         "github-rocm") command="$HOME/applications/llama-cpp/binary/rocm/llama-server";;
-        "huggingface") command="llama serve";;
+        "huggingface") command="llama serve-child";;
     esac
 
     # Model
@@ -227,6 +227,18 @@ autoload() {
             -c 147456
             -ot "blk\.(58|59|63|60|55)\.ffn_.*=CPU"
         );;
+        "qwen3.8-27b-unsloth-2")
+            command_args+=(
+                ${qwen_args[@]}
+                -a "Qwen3.8-27B-UD-IQ4_XS"
+                -m "${model_dir}/qwen3.8/unsloth/Qwen3.8-27B-UD-IQ4_XS.gguf"
+                -mm "${model_dir}/qwen3.8/unsloth/mmproj-Qwen3.8-27B-BF16.gguf"
+                --spec-type "draft-mtp"
+                -c 262144
+                -ot "blk\.(58|59|63|60|55|56)\.ffn_.*=CPU"
+            )
+            ctxpact_model="qwen3.8-27b-unsloth"
+            ;;
         "qwen4-35b-gsqrco") command_args+=(
             ${qwen_args[@]}
             -a "Qwen4-35B-A3B-GSQ-RCO-IQ3_S"
