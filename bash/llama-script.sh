@@ -224,21 +224,9 @@ autoload() {
             -m "${model_dir}/qwen3.8/unsloth/Qwen3.8-27B-UD-IQ4_XS.gguf"
             -mm "${model_dir}/qwen3.8/unsloth/mmproj-Qwen3.8-27B-BF16.gguf"
             --spec-type "draft-mtp"
-            -c 147456
-            -ot "blk\.(58|59|63|60|55)\.ffn_.*=CPU"
+            -c 262144
+            -ot "blk\.()\.ffn_.*=CPU"
         );;
-        "qwen3.8-27b-unsloth-2")
-            command_args+=(
-                ${qwen_args[@]}
-                -a "Qwen3.8-27B-UD-IQ4_XS"
-                -m "${model_dir}/qwen3.8/unsloth/Qwen3.8-27B-UD-IQ4_XS.gguf"
-                -mm "${model_dir}/qwen3.8/unsloth/mmproj-Qwen3.8-27B-BF16.gguf"
-                --spec-type "draft-mtp"
-                -c 262144
-                -ot "blk\.(58|59|63|60|55|56)\.ffn_.*=CPU"
-            )
-            ctxpact_model="qwen3.8-27b-unsloth"
-            ;;
         "qwen4-35b-gsqrco") command_args+=(
             ${qwen_args[@]}
             -a "Qwen4-35B-A3B-GSQ-RCO-IQ3_S"
@@ -258,26 +246,11 @@ autoload() {
             --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
             -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
             --spec-type "draft-mtp"
-            -c 131027
+            -c 212992
             -lzm on
             -ot per_layer_token_embd=CPU
-            -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26)\.ffn_.*_exps.weight=CPU"
+            -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)\.ffn_.*_exps.weight=CPU"
         );;
-        "qwen4-35b-unsloth-2")
-            command_args+=(
-                ${qwen_args[@]}
-                -a "Qwen4-35B-A3B-UD-IQ3_S"
-                -m "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf"
-                --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
-                -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
-                --spec-type "draft-mtp"
-                -c 212992
-                -lzm on
-                -ot per_layer_token_embd=CPU
-                -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26|27|28|29)\.ffn_.*_exps.weight=CPU"
-            )
-            ctxpact_model="qwen4-35b-unsloth"
-            ;;
         "inkling-2-swift") command_args+=(
             ${qwen_args[@]}
             -a "Swift-Inkling-2-Mini-IQ4_XS"
@@ -350,3 +323,29 @@ main() {
 
 parse_arguments "$@"
 main
+
+
+# Archived configurations
+#   Qwen3.8 27b 16 GB RAM
+#        "qwen3.8-27b-unsloth") command_args+=(
+#            ${qwen_args[@]}
+#            -a "Qwen3.8-27B-UD-IQ4_XS"
+#            -m "${model_dir}/qwen3.8/unsloth/Qwen3.8-27B-UD-IQ4_XS.gguf"
+#            -mm "${model_dir}/qwen3.8/unsloth/mmproj-Qwen3.8-27B-BF16.gguf"
+#            --spec-type "draft-mtp"
+#            -c 147456
+#            -ot "blk\.(58|59|63|60|55)\.ffn_.*=CPU"
+#        );;
+#   Qwen4 35b-a3b 16 GB RAM
+#        "qwen4-35b-unsloth") command_args+=(
+#            ${qwen_args[@]}
+#            -a "Qwen4-35B-A3B-UD-IQ3_S"
+#            -m "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf"
+#            --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
+#            -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
+#            --spec-type "draft-mtp"
+#            -c 131027
+#            -lzm on
+#            -ot per_layer_token_embd=CPU
+#            -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26)\.ffn_.*_exps.weight=CPU"
+#        );;
