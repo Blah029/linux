@@ -166,15 +166,6 @@ autoload() {
 
     # Model
     model_dir="$HOME/applications/llama-cpp/models"
-    gemma_args=(
-        -c 131027
-        -ncmoe 7
-        -ctk q8_0
-        -ctv q8_0
-        --temp 1.0
-        --top-k 64
-        --top-p 0.95
-    )
     qwen_args=(
         -ctk q5_0
         -ctv q5_0
@@ -201,14 +192,6 @@ autoload() {
         --spec-draft-n-max 2
     )
     case "${model}" in
-        "gemma-4-26b") command_args+=(
-            ${gemma_args[@]}
-            -a "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL"
-            -m "${model_dir}/gemma/unsloth/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf"
-            -md "${model_dir}/gemma/unsloth/mtp-gemma-4-26B-A4B-it-qat-Q8_0.gguf"
-            -mm "${model_dir}/gemma/unsloth/mmproj-gemma-4-26B-A4B-it-qat-F16.gguf"
-            --spec-type "draft-mtp"
-        );;  
         "qwen3.8-27b-swift") command_args+=(
             ${qwen_args[@]}
             -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S"
@@ -250,18 +233,6 @@ autoload() {
             -lzm on
             -ot per_layer_token_embd=CPU
             -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)\.ffn_.*_exps.weight=CPU"
-        );;
-        "inkling-2-swift") command_args+=(
-            ${qwen_args[@]}
-            -a "Swift-Inkling-2-Mini-IQ4_XS"
-            -m "${model_dir}/inkling-2/ukisai/Swift-Inkling-2-Mini-IQ4_XS.gguf"
-            -md "${model_dir}/inkling-2/unsloth/dspark-Inkling-2-Mini-Q8_0.gguf"
-            -mm "${model_dir}/inkling-2/unsloth/mmproj-Inkling-2-Mini-BF16.gguf"
-            --spec-type "draft-dspark"
-            -c 147456
-            -ot "blk\.(0|1|2|3)\.ffn_.*_exps.weight=CPU"
-            --top-k 20
-            --top-p 0.95
         );;
         "inkling-2-unsloth") command_args+=(
             ${qwen_args[@]}
