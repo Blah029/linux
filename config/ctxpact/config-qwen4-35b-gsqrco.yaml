@@ -8,9 +8,9 @@ server:
 providers:
   - name: "llama.cpp"
     url: "http://10.0.0.1:8080/v1"
-    model: "Qwen4-35B-A3B-GSQ-RCO-IQ3_S"
+    model: "Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL"
     api_key: "none"
-    max_context: 196608
+    max_context: 131072
     priority: 1
     timeout_seconds: 600
     connect_timeout_seconds: 5
@@ -22,9 +22,9 @@ providers:
 
   - name: "llama.cpp-instruct"
     url: "http://10.0.0.1:8080/v1"
-    model: "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-instruct"
+    model: "Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL-instruct"
     api_key: "none"
-    max_context: 196608
+    max_context: 131072
     priority: 2
     timeout_seconds: 600
     connect_timeout_seconds: 5

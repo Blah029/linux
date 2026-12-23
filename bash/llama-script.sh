@@ -191,60 +191,78 @@ autoload() {
         --min-p 0.0
         --spec-draft-n-max 2
     )
+    muse_args=(
+        -ctk q5_0
+        -ctv q5_0
+        -lm none
+        -ctkd q5_0
+        -ctvd q5_0
+        --temp 1.0
+        --top-k 64
+        --top-p 0.95
+    )
     case "${model}" in
         "qwen3.8-27b-swift") command_args+=(
             ${qwen_args[@]}
             -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S"
             -m "${model_dir}/qwen3.8/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf"
-            -mm "${model_dir}/qwen3.8/unsloth/mmproj-Qwen3.8-27B-BF16.gguf"
+            -mm "${model_dir}/qwen3.8/unsloth/mmproj-BF16.gguf"
             --spec-type "draft-mtp"
             -c 196608
-            -ot "blk\.(37|58)\.ffn_.*=CPU"
+            -ot "blk\.()\.ffn_.*=CPU"
         );;
         "qwen3.8-27b-unsloth") command_args+=(
             ${qwen_args[@]}
             -a "Qwen3.8-27B-UD-IQ4_XS"
             -m "${model_dir}/qwen3.8/unsloth/Qwen3.8-27B-UD-IQ4_XS.gguf"
-            -mm "${model_dir}/qwen3.8/unsloth/mmproj-Qwen3.8-27B-BF16.gguf"
+            -mm "${model_dir}/qwen3.8/unsloth/mmproj-BF16.gguf"
             --spec-type "draft-mtp"
-            -c 262144
+            -c 196608
             -ot "blk\.()\.ffn_.*=CPU"
         );;
         "qwen4-35b-gsqrco") command_args+=(
             ${qwen_args[@]}
-            -a "Qwen4-35B-A3B-GSQ-RCO-IQ3_S"
-            -m "${model_dir}/qwen4/ista-daslab/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf"
+            -a "Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL"
+            -m "${model_dir}/qwen4/ista-daslab/Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL-00001-of-00002.gguf"
             --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
-            -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
+            -mm "${model_dir}/qwen4/unsloth/mmproj-BF16.gguf"
             --spec-type "draft-mtp"
             -c 196608
             -lzm on
             -ot per_layer_token_embd=CPU
-            -ot "blk\.(5|6|7|10|14|16|17|19|20|21|23)\.ffn_.*_exps.weight=CPU"
-        );;
-        "qwen4-35b-unsloth") command_args+=(
-            ${qwen_args[@]}
-            -a "Qwen4-35B-A3B-UD-IQ3_S"
-            -m "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf"
-            --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
-            -mm "${model_dir}/qwen4/unsloth/mmproj-Qwen4-35B-A3B-BF16.gguf"
-            --spec-type "draft-mtp"
-            -c 212992
-            -lzm on
-            -ot per_layer_token_embd=CPU
-            -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)\.ffn_.*_exps.weight=CPU"
+            -ot "blk\.(19|21|25|27|32|39|33|3|16|31|6|7|8|10|13|14)\.ffn_.*_exps.weight=CPU"
         );;
         "inkling-2-unsloth") command_args+=(
             ${qwen_args[@]}
             -a "Inkling-2-Mini-UD-IQ4_XS"
             -m "${model_dir}/inkling-2/unsloth/Inkling-2-Mini-UD-IQ4_XS.gguf"
+            -mm "${model_dir}/inkling-2/unsloth/mmproj-BF16.gguf"
             -md "${model_dir}/inkling-2/unsloth/dspark-Inkling-2-Mini-Q8_0.gguf"
-            -mm "${model_dir}/inkling-2/unsloth/mmproj-Inkling-2-Mini-BF16.gguf"
             --spec-type "draft-dspark"
-            -c 131027
-            -ot "blk\.(20|21|22|0|1|2|3)\.ffn_.*_exps.weight=CPU"
+            -c 196608
+            -ot "blk\.(20|21|22|0|1|2|3|4|5)\.ffn_.*_exps.weight=CPU"
             --top-k 0
             --top-p 1.0
+        );;
+        "muse-glimmer-1.5-30b-gsqrco") command_args+=(
+            ${qwen_args[@]}
+            -a "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S"
+            -m "${model_dir}/muse-glimmer-1.5/ista-daslab/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf"
+            -mm "${model_dir}/muse-glimmer-1.5/unsloth/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf"
+            -md "${model_dir}/muse-glimmer-1.5/unsloth/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf"
+            --spec-type "draft-dflash"
+            -c 196608
+            -ot "blk\.()\.ffn_.*=CPU"
+        );;
+        "muse-glimmer-1.5-30b-unsloth") command_args+=(
+            ${qwen_args[@]}
+            -a "Muse-Glimmer-1.5-30B-UD-Q4_K_XL"
+            -m "${model_dir}/muse-glimmer-1.5/unsloth/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf"
+            -mm "${model_dir}/muse-glimmer-1.5/unsloth/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf"
+            -md "${model_dir}/muse-glimmer-1.5/unsloth/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf"
+            --spec-type "draft-dflash"
+            -c 131072
+            -ot "blk\.()\.ffn_.*=CPU"
         );;
         *) die "Incorrect model name: ${model}";;
     esac
@@ -297,7 +315,7 @@ main
 
 
 # Archived configurations
-#   Qwen3.8 27b 16 GB RAM
+#   16 GB RAM
 #        "qwen3.8-27b-unsloth") command_args+=(
 #            ${qwen_args[@]}
 #            -a "Qwen3.8-27B-UD-IQ4_XS"
@@ -307,7 +325,6 @@ main
 #            -c 147456
 #            -ot "blk\.(58|59|63|60|55)\.ffn_.*=CPU"
 #        );;
-#   Qwen4 35b-a3b 16 GB RAM
 #        "qwen4-35b-unsloth") command_args+=(
 #            ${qwen_args[@]}
 #            -a "Qwen4-35B-A3B-UD-IQ3_S"
@@ -319,4 +336,29 @@ main
 #            -lzm on
 #            -ot per_layer_token_embd=CPU
 #            -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26)\.ffn_.*_exps.weight=CPU"
+#        );;
+#   32 GB RAM
+#        "qwen4-35b-gsqrco-iq3s") command_args+=(
+#            ${qwen_args[@]}
+#            -a "Qwen4-35B-A3B-GSQ-RCO-IQ3_S"
+#            -m "${model_dir}/qwen4/ista-daslab/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf"
+#            --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
+#            -mm "${model_dir}/qwen4/unsloth/mmproj-BF16.gguf"
+#            --spec-type "draft-mtp"
+#            -c 262144
+#            -lzm on
+#            -ot per_layer_token_embd=CPU
+#            -ot "blk\.(5|6|7|10|14|16|17|19|20|21|23|24|25|26)\.ffn_.*_exps.weight=CPU"
+#        );;
+#        "qwen4-35b-unsloth") command_args+=(
+#            ${qwen_args[@]}
+#            -a "Qwen4-35B-A3B-UD-IQ3_S"
+#            -m "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf"
+#            --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
+#            -mm "${model_dir}/qwen4/unsloth/mmproj-BF16.gguf"
+#            --spec-type "draft-mtp"
+#            -c 212992
+#            -lzm on
+#            -ot per_layer_token_embd=CPU
+#            -ot "blk\.(16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)\.ffn_.*_exps.weight=CPU"
 #        );;
