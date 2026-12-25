@@ -9,6 +9,7 @@ services:
             - $HOME/applications/anythingllm:/app/server/storage
             - $HOME/applications/anythingllm/.env:/app/server/.env
             - $HOME/applications/anythingllm/anythingllm-fs:/app/server/storage/anythingllm-fs
+            - $HOME/Documents/github/linux/docker/anythingllm/agent-skills:/app/server/storage/plugins/agent-skills
         environment:
             - STORAGE_DIR=/app/server/storage
         image: mintplexlabs/anythingllm:latest

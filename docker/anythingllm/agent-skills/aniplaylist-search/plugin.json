@@ -1,0 +1,71 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Mintplex-Labs/anything-llm/refs/heads/master/server/utils/agents/imported-manifest.schema.json",
+  "active": true,
+  "hubId": "aniplaylist-search",
+  "name": "Aniplaylist search",
+  "schema": "skill-1.0.0",
+  "version": "1.0.0",
+  "description": "Search AniPlaylist for anime openings, endings and OST tracks by anime, song title or artist, and return official Spotify, Apple Music, Deezer and YouTube Music links.",
+  "author": "local",
+  "license": "MIT",
+  "setup_args": {
+    "ANIPLAYLIST_ALGOLIA_APP_ID": {
+      "type": "string",
+      "required": false,
+      "input": {
+        "type": "text",
+        "default": "P4B7HT5P18",
+        "placeholder": "P4B7HT5P18",
+        "hint": "AniPlaylist Algolia application ID (public, search-only). Override only if AniPlaylist rotates it."
+      }
+    },
+    "ANIPLAYLIST_ALGOLIA_API_KEY": {
+      "type": "string",
+      "required": false,
+      "input": {
+        "type": "text",
+        "default": "cd90c9c918df8b42327310ade1f599bd",
+        "placeholder": "cd90c9c918df8b42327310ade1f599bd",
+        "hint": "AniPlaylist Algolia search-only API key (public, shipped in the site JS). Override only if AniPlaylist rotates it."
+      }
+    },
+    "ANIPLAYLIST_ALGOLIA_INDEX": {
+      "type": "string",
+      "required": false,
+      "input": {
+        "type": "text",
+        "default": "songs_prod",
+        "placeholder": "songs_prod",
+        "hint": "AniPlaylist Algolia index name."
+      }
+    }
+  },
+  "examples": [
+    {
+      "prompt": "Find the Naruto opening 1 on AniPlaylist",
+      "call": "{\"query\": \"Naruto Opening 1\", \"limit\": 5}"
+    },
+    {
+      "prompt": "Search AniPlaylist for One Piece Opening 11",
+      "call": "{\"query\": \"One Piece Opening 11\", \"limit\": 5}"
+    },
+    {
+      "prompt": "Find openings by artist FLOW on AniPlaylist",
+      "call": "{\"query\": \"FLOW\", \"limit\": 5}"
+    }
+  ],
+  "entrypoint": {
+    "file": "handler.js",
+    "params": {
+      "query": {
+        "description": "Search query: anime name, song title, or artist (e.g. 'Naruto Opening 1', 'One Piece Opening 11', 'FLOW')",
+        "type": "string"
+      },
+      "limit": {
+        "description": "Maximum number of results to return (1-10, default 5)",
+        "type": "number"
+      }
+    }
+  },
+  "imported": true
+}
