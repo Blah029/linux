@@ -45,7 +45,7 @@ parse_arguments() {
     verbose_flag=false
     tools_flag=false
     command_source="huggingface"
-    model="qwen4-35b-unsloth"
+    model="qwen4-35b-gsqrco"
     ctxpact_model="${model}"
     tensor_type=false
     
@@ -202,68 +202,86 @@ autoload() {
         --top-p 0.95
     )
     case "${model}" in
-        "qwen3.8-27b-swift") command_args+=(
-            ${qwen_args[@]}
-            -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S"
-            -m "${model_dir}/qwen3.8/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf"
-            -mm "${model_dir}/qwen3.8/unsloth/mmproj-BF16.gguf"
-            --spec-type "draft-mtp"
-            -c 196608
-            -ot "blk\.()\.ffn_.*=CPU"
-        );;
-        "qwen3.8-27b-unsloth") command_args+=(
-            ${qwen_args[@]}
-            -a "Qwen3.8-27B-UD-IQ4_XS"
-            -m "${model_dir}/qwen3.8/unsloth/Qwen3.8-27B-UD-IQ4_XS.gguf"
-            -mm "${model_dir}/qwen3.8/unsloth/mmproj-BF16.gguf"
-            --spec-type "draft-mtp"
-            -c 196608
-            -ot "blk\.()\.ffn_.*=CPU"
-        );;
-        "qwen4-35b-gsqrco") command_args+=(
-            ${qwen_args[@]}
-            -a "Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL"
-            -m "${model_dir}/qwen4/ista-daslab/Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL-00001-of-00002.gguf"
-            --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
-            -mm "${model_dir}/qwen4/unsloth/mmproj-BF16.gguf"
-            --spec-type "draft-mtp"
-            -c 196608
-            -lzm on
-            -ot per_layer_token_embd=CPU
-            -ot "blk\.(19|21|25|27|32|39|33|3|16|31|6|7|8|10|13|14)\.ffn_.*_exps.weight=CPU"
-        );;
-        "inkling-2-unsloth") command_args+=(
-            ${qwen_args[@]}
-            -a "Inkling-2-Mini-UD-IQ4_XS"
-            -m "${model_dir}/inkling-2/unsloth/Inkling-2-Mini-UD-IQ4_XS.gguf"
-            -mm "${model_dir}/inkling-2/unsloth/mmproj-BF16.gguf"
-            -md "${model_dir}/inkling-2/unsloth/dspark-Inkling-2-Mini-Q8_0.gguf"
-            --spec-type "draft-dspark"
-            -c 196608
-            -ot "blk\.(20|21|22|0|1|2|3|4|5)\.ffn_.*_exps.weight=CPU"
-            --top-k 0
-            --top-p 1.0
-        );;
-        "muse-glimmer-1.5-30b-gsqrco") command_args+=(
-            ${qwen_args[@]}
-            -a "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S"
-            -m "${model_dir}/muse-glimmer-1.5/ista-daslab/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf"
-            -mm "${model_dir}/muse-glimmer-1.5/unsloth/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf"
-            -md "${model_dir}/muse-glimmer-1.5/unsloth/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf"
-            --spec-type "draft-dflash"
-            -c 196608
-            -ot "blk\.()\.ffn_.*=CPU"
-        );;
-        "muse-glimmer-1.5-30b-unsloth") command_args+=(
-            ${qwen_args[@]}
-            -a "Muse-Glimmer-1.5-30B-UD-Q4_K_XL"
-            -m "${model_dir}/muse-glimmer-1.5/unsloth/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf"
-            -mm "${model_dir}/muse-glimmer-1.5/unsloth/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf"
-            -md "${model_dir}/muse-glimmer-1.5/unsloth/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf"
-            --spec-type "draft-dflash"
-            -c 131072
-            -ot "blk\.()\.ffn_.*=CPU"
-        );;
+        "qwen3.8-swift" | "qwen3.8-27b-swift")
+            command_args+=(
+                ${qwen_args[@]}
+                -a "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S"
+                -m "${model_dir}/qwen3.8/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf"
+                -mm "${model_dir}/qwen3.8/unsloth/mmproj-BF16.gguf"
+                --spec-type "draft-mtp"
+                -c 196608
+                -ot "blk\.()\.ffn_.*=CPU"
+            )
+            ctxpact_model="qwen3.8-27b-swift"
+            ;;
+        "qwen3.8-unslooth" | "qwen3.8-27b-unsloth")
+            command_args+=(
+                ${qwen_args[@]}
+                -a "Qwen3.8-27B-UD-IQ4_XS"
+                -m "${model_dir}/qwen3.8/unsloth/Qwen3.8-27B-UD-IQ4_XS.gguf"
+                -mm "${model_dir}/qwen3.8/unsloth/mmproj-BF16.gguf"
+                --spec-type "draft-mtp"
+                -c 196608
+                -ot "blk\.()\.ffn_.*=CPU"
+            )
+            ctxpact_model="qwen3.8-27b-unsloth"
+            ;;
+        "qwen4" | "qwen4-35b-gsqrco")
+            command_args+=(
+                ${qwen_args[@]}
+                -a "Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL"
+                -m "${model_dir}/qwen4/ista-daslab/Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL-00001-of-00002.gguf"
+                --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
+                -mm "${model_dir}/qwen4/unsloth/mmproj-BF16.gguf"
+                --spec-type "draft-mtp"
+                -c 196608
+                -lzm on
+                -ot per_layer_token_embd=CPU
+                -ot "blk\.(19|21|25|27|32|39|33|3|16|31|6|7|8|10|13|14)\.ffn_.*_exps.weight=CPU"
+            )
+            ctxpact_model="qwen4-35b-gsqrco"
+            ;;
+        "inkling" | "inkling-2-unsloth")
+            command_args+=(
+                ${qwen_args[@]}
+                -a "Inkling-2-Mini-UD-IQ4_XS"
+                -m "${model_dir}/inkling-2/unsloth/Inkling-2-Mini-UD-IQ4_XS.gguf"
+                -mm "${model_dir}/inkling-2/unsloth/mmproj-BF16.gguf"
+                -md "${model_dir}/inkling-2/unsloth/dspark-Inkling-2-Mini-Q8_0.gguf"
+                --spec-type "draft-dspark"
+                -c 196608
+                -ot "blk\.(20|21|22|0|1|2|3|4|5)\.ffn_.*_exps.weight=CPU"
+                --top-k 0
+                --top-p 1.0
+            )
+            ctxpact_model="inkling-2-unsloth"
+            ;;
+        "glimmer" | "muse-glimmer-1.5-30b-gsqrco")
+            command_args+=(
+                ${qwen_args[@]}
+                -a "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S"
+                -m "${model_dir}/muse-glimmer-1.5/ista-daslab/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf"
+                -mm "${model_dir}/muse-glimmer-1.5/unsloth/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf"
+                -md "${model_dir}/muse-glimmer-1.5/unsloth/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf"
+                --spec-type "draft-dflash"
+                -c 196608
+                -ot "blk\.()\.ffn_.*=CPU"
+            )
+            ctxpact_model="muse-glimmer-1.5-30b-gsqrco"
+            ;;
+        "muse-glimmer-1.5-30b-unsloth")
+            command_args+=(
+                ${qwen_args[@]}
+                -a "Muse-Glimmer-1.5-30B-UD-Q4_K_XL"
+                -m "${model_dir}/muse-glimmer-1.5/unsloth/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf"
+                -mm "${model_dir}/muse-glimmer-1.5/unsloth/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf"
+                -md "${model_dir}/muse-glimmer-1.5/unsloth/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf"
+                --spec-type "draft-dflash"
+                -c 131072
+                -ot "blk\.()\.ffn_.*=CPU"
+            )
+            ctxpact_model="muse-glimmer-1.5-30b-unsloth"
+            ;;
         *) die "Incorrect model name: ${model}";;
     esac
 }
