@@ -2,7 +2,7 @@
 FROM pi-sandbox:latest
 
 # Wine
-RUN dnf install -y wine curl \
+RUN dnf install -y curl tar wine \
     && dnf clean all
 
 # Dotnet

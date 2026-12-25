@@ -19,7 +19,7 @@
 
 - /workspace and /testcases are read-only
 - Lay out a plan to achieve user's objective
-- Write any implementation specs to /specs, keeping the directory flat
+- Write implementation specs to /specs only when necessary, keeping the directory flat
 
 ## Write mode
 
