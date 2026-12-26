@@ -169,7 +169,6 @@ autoload() {
     qwen_args=(
         -ctk q5_0
         -ctv q5_0
-        -lm none
         -ctkd q5_0
         -ctvd q5_0
         --temp 1.0
@@ -210,6 +209,7 @@ autoload() {
                 -mm "${model_dir}/qwen3.8/unsloth/mmproj-BF16.gguf"
                 --spec-type "draft-mtp"
                 -c 196608
+                -lm none
                 -ot "blk\.()\.ffn_.*=CPU"
             )
             ctxpact_model="qwen3.8-27b-swift"
@@ -222,6 +222,7 @@ autoload() {
                 -mm "${model_dir}/qwen3.8/unsloth/mmproj-BF16.gguf"
                 --spec-type "draft-mtp"
                 -c 196608
+                -lm none
                 -ot "blk\.()\.ffn_.*=CPU"
             )
             ctxpact_model="qwen3.8-27b-unsloth"
@@ -235,9 +236,25 @@ autoload() {
                 -mm "${model_dir}/qwen4/unsloth/mmproj-BF16.gguf"
                 --spec-type "draft-mtp"
                 -c 196608
+                -lm none
                 -lzm on
                 -ot per_layer_token_embd=CPU
                 -ot "blk\.(19|21|25|27|32|39|33|3|16|31|6|7|8|10|13|14)\.ffn_.*_exps.weight=CPU"
+            )
+            ctxpact_model="qwen4-35b-gsqrco"
+            ;;
+        "qwen4-background" | "qwen4-35b-gsqrco-background")
+            command_args+=(
+                ${qwen_args[@]}
+                -a "Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL"
+                -m "${model_dir}/qwen4/ista-daslab/Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL-00001-of-00002.gguf"
+                --ple "${model_dir}/qwen4/unsloth/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
+                --spec-type "draft-mtp"
+                -c 65536
+                -lm mmap
+                -lzm on
+                -ot per_layer_token_embd=CPU
+                -ot "blk\.(19|21|25|27|32|39|33|3|16|31|6|7|8|10|13|14|15|17|18|20|22|23|24|26|28|29|30|36|4|9|11|12|34|35|37|38|2|0|1|5)\.ffn_.*_exps.weight=CPU"
             )
             ctxpact_model="qwen4-35b-gsqrco"
             ;;
@@ -268,19 +285,6 @@ autoload() {
                 -ot "blk\.()\.ffn_.*=CPU"
             )
             ctxpact_model="muse-glimmer-1.5-30b-gsqrco"
-            ;;
-        "muse-glimmer-1.5-30b-unsloth")
-            command_args+=(
-                ${qwen_args[@]}
-                -a "Muse-Glimmer-1.5-30B-UD-Q4_K_XL"
-                -m "${model_dir}/muse-glimmer-1.5/unsloth/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf"
-                -mm "${model_dir}/muse-glimmer-1.5/unsloth/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf"
-                -md "${model_dir}/muse-glimmer-1.5/unsloth/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf"
-                --spec-type "draft-dflash"
-                -c 131072
-                -ot "blk\.()\.ffn_.*=CPU"
-            )
-            ctxpact_model="muse-glimmer-1.5-30b-unsloth"
             ;;
         *) die "Incorrect model name: ${model}";;
     esac
