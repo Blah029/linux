@@ -60,17 +60,17 @@ start_services() {
     
     # Start other processes
     echo -e "\nRunning post start-up commands\n"
-    # Docker - AythingLLM
-    echo "Docker - Starting AnythingLLM provider processes"
-    nohup ptyxis -- bash -c "llama-script.sh -a" > "$HOME/temp/nohup-gemma.txt" 2>&1 &
+    # Llama.cpp
+    echo "Llama.cpp - Launching server and tools"
+    nohup ptyxis -- bash -c "llama-script.sh -a" > /dev/null 2>&1 &
 }
 
 
 stop_services() {
     # Stop other processs
     echo -e "Preparing to stop services\n"
-    # Docker - AnythingLLM
-    echo "Docker - Killing AnythingLLM provider processes"
+    # Llama.cpp
+    echo "Llama.cpp - Killing server and tool processes"
     pkill llama
     pkill qdrant
     pkill -f ctxpact
@@ -97,6 +97,7 @@ restart_services() {
 
 main() {
     services=(
+        "cloudflared"
         "docker.socket"
         "docker"
         "jellyfin"
