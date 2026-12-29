@@ -8,7 +8,7 @@ server:
 providers:
   - name: "llama.cpp"
     url: "http://10.0.0.1:8080/v1"
-    model: "use-Glimmer-1.5-30B-GSQ-RCO"
+    model: "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S"
     api_key: "none"
     max_context: 131072
     priority: 1
